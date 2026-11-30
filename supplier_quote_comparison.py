@@ -1,3 +1,15 @@
+#!/usr/bin/env python3
+"""
+Supplier Quote Comparison CLI Tool
+
+Evaluates and ranks supplier quotations based on total landed cost
+(unit price * quantity + delivery cost) and highlights the most
+cost-effective and fastest delivery options.
+
+Author: Mohamed Nabel
+Version: 1.1.0
+"""
+
 quotes = [
         {
         "supplier": "Supplier A",
