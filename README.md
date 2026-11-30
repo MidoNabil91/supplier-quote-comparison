@@ -8,7 +8,7 @@ A lightweight Python CLI tool built to streamline procurement quote evaluations.
 - **Total Cost Calculation:** Computes total landed cost per supplier based on required quantity and delivery charges.
 - **Cost Ranking:** Automatically sorts quotes from cheapest to most expensive.
 - **Best Option Highlights:** Identifies the lowest-cost supplier and the shortest lead-time supplier.
-- **Interactive Navigation & Validation:** Validates all user inputs (`try/except`) and lets you recalculate new quantities (`0`), switch supplier quotes (`m`), or exit (`e`) seamlessly.
+- **Interactive Navigation & Validation:** Validates all user inputs (`try/except` & finite checks) and lets you recalculate new quantities (`0`), switch supplier quotes (`m`), or exit (`e`) seamlessly.
 - **Savings Calculation:** Computes maximum cost savings between the lowest and highest quotes.
 
 ## How to Run
@@ -19,9 +19,12 @@ A lightweight Python CLI tool built to streamline procurement quote evaluations.
 ```bash
 python supplier_quote_comparison.py
 
-## Select (1) to test with sample quotes or (2) to enter custom supplier quotes, then enter your target order quantity.
+Choose mode: (1) Sample Quotes  |  (2) Enter New Quotes: 1
 
-```text
+✅ Loaded sample supplier quotes.
+
+Please enter Quantity you need to check: 200
+
 ====================================================================
 📊 QUOTATION COMPARISON SUMMARY (Requested Qty: 200)
 ====================================================================
@@ -35,7 +38,9 @@ Rank  Supplier       Unit Price   Delivery    Days   Total Cost
 ⚡ Fastest Lead : Supplier B (1 day(s))
 📉 Max Savings  : 30.000 KWD (vs. Supplier C)
 ====================================================================
-```
+
+Press (0) for new quantity | (m) to change suppliers | (e) to exit:
+
 
 ## About Me
 

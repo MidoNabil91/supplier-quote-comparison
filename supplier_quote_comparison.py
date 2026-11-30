@@ -17,8 +17,10 @@ sample_quotes = [
     {"supplier": "Supplier C", "unit_price": 2.600, "delivery_cost": 0.000, "lead_time_days": 5},
 ]
 
-def calculate_total (quote, qty):
+
+def calculate_total(quote, qty):
     return (quote['unit_price'] * qty) + quote['delivery_cost']
+
 
 def get_custom_quotes():
     custom_quotes = []
@@ -34,7 +36,7 @@ def get_custom_quotes():
 
     for i in range(1, supplier_count + 1):
         print(f"\n--- Supplier #{i} Details ---")
-        
+
         while True:
             name = input("Supplier Name: ").strip()
             if name:
@@ -47,9 +49,6 @@ def get_custom_quotes():
                 if not math.isfinite(unit_price) or unit_price <= 0:
                     print("Enter a valid unit price greater than 0!")
                     continue
-                if unit_price <= 0:
-                    print("Unit price must be greater than 0!")
-                    continue
                 break
             except ValueError:
                 print("Please enter a valid price!")
@@ -59,9 +58,6 @@ def get_custom_quotes():
                 delivery_cost = float(input("Delivery Cost (KWD) [0 if free]: "))
                 if not math.isfinite(delivery_cost) or delivery_cost < 0:
                     print("Enter a valid delivery cost of 0 or more!")
-                    continue
-                if delivery_cost < 0:
-                    print("Delivery cost cannot be negative!")
                     continue
                 break
             except ValueError:
@@ -86,6 +82,7 @@ def get_custom_quotes():
 
     return custom_quotes
 
+
 print("=" * 68)
 print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.2.0)")
 print("=" * 68)
@@ -103,10 +100,6 @@ while True:
             break
         else:
             print("Please enter 1 or 2!")
-
-    print("=" * 68)
-    print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.2.0)")
-    print("=" * 68)
 
     while True:
         try:
