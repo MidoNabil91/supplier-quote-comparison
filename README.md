@@ -1,6 +1,6 @@
 # Supplier Quote Comparison
 
-A lightweight Python CLI tool built to streamline procurement quote evaluations. It calculates the total landed cost (`unit_price * quantity + delivery_cost`) for multiple supplier quotes, ranks them from lowest to highest cost, and identifies both the most cost-effective and fastest delivery options.
+A lightweight Python CLI tool built to streamline procurement quote evaluations. It calculates the total cost including delivery (`unit_price * quantity + delivery_cost`) for multiple supplier quotes, ranks them from lowest to highest cost, and identifies both the most cost-effective and fastest delivery options.
 
 ## Features
 
