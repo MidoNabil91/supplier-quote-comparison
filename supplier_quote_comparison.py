@@ -1,4 +1,3 @@
-qty = 20
 quotes = [
         {
         "supplier": "Supplier A",
@@ -23,18 +22,62 @@ quotes = [
 def calculate_total (quote, qty):
     return (quote['unit_price'] * qty) + quote['delivery_cost']
 
-for quote in quotes:
-    total_cost = calculate_total(quote, qty)
-    quote["total_cost"] = total_cost
+print("=" * 68)
+print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.1.0)")
+print("=" * 68)
 
-sorted_quotes = sorted(quotes, key=lambda q: q['total_cost'])
+while True:
+    try:
+        qty = int(input("Please enter Quantity you need to check : "))
+        if qty <= 0:
+            print("Quantity must be greater than 0 !")
+            continue
+    except ValueError:
+        print("Please enter the right quantity !")
+        continue
 
-for q in sorted_quotes:
-    print(f"{q['supplier']}: {q['total_cost']:.3f} KWD")
+    for quote in quotes:
+        total_cost = calculate_total(quote, qty)
+        quote["total_cost"] = total_cost
 
-fastest = min(quotes, key=lambda q: q['lead_time_days'])
+    sorted_quotes = sorted(quotes, key=lambda q: q['total_cost'])
 
-print(f"supplier Name : {fastest['supplier']} | Days : {fastest['lead_time_days']}")
+    print("\n" + "=" * 68)
+    print(f"📊 QUOTATION COMPARISON SUMMARY (Requested Qty: {qty})")
+    print("=" * 68)
+    print(f"{'Rank':<6}{'Supplier':<15}{'Unit Price':<13}{'Delivery':<12}{'Days':<7}{'Total Cost'}")
+    print("-" * 68)
 
-cheapest = sorted_quotes[0]
-print(f"Cheapest supplier: {cheapest['supplier']} | {cheapest['total_cost']:.3f} KWD")
+    for index, q in enumerate(sorted_quotes, start=1):
+        print(
+            f"#{index:<5}"
+            f"{q['supplier']:<15}"
+            f"{q['unit_price']:<13.3f}"
+            f"{q['delivery_cost']:<12.3f}"
+            f"{q['lead_time_days']:<7}"
+            f"{q['total_cost']:.3f} KWD"
+        )
+    
+    fastest = min(quotes, key=lambda q: q['lead_time_days'])
+
+    cheapest = sorted_quotes[0]
+    most_expensive = sorted_quotes[-1]
+    
+    savings = most_expensive['total_cost'] - cheapest['total_cost']
+
+    print("-" * 68)
+    print(f"💰 Best Price   : {cheapest['supplier']} ({cheapest['total_cost']:.3f} KWD)")
+    print(f"⚡ Fastest Lead : {fastest['supplier']} ({fastest['lead_time_days']} day(s))")
+    print(f"📉 Max Savings  : {savings:.3f} KWD (vs. {most_expensive['supplier']})")
+    print("=" * 68 + "\n")
+
+    
+    while True:
+        decision_make = input("If you need to calculate other quantity please press (0) or (e) to exit ! ").strip().lower()
+        if decision_make in ("0", "e"):
+            break
+        print("please press (0) or (e) to exit ! ")
+
+    if decision_make == "e":
+        print("👋 thanks for using my app ! 🎉")
+        break
