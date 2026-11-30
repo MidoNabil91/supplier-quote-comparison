@@ -1,14 +1,15 @@
 # Supplier Quote Comparison
 
-A lightweight Python CLI tool built to streamline procurement quote evaluations. It calculates the total cost including delivery (`unit_price * quantity + delivery_cost`) for multiple supplier quotes, ranks them from lowest to highest cost, and identifies both the most cost-effective and fastest delivery options.
+A lightweight Python CLI tool built to streamline procurement quote evaluations. It calculates the total landed cost (`unit_price * quantity + delivery_cost`) for multiple supplier quotes, ranks them from lowest to highest cost, and identifies both the most cost-effective and fastest delivery options.
 
 ## Features
 
-* **Total Cost Calculation:** Computes total cost per supplier based on required quantity and delivery charges.
-* **Cost Ranking:** Automatically sorts quotes from cheapest to most expensive.
-* **Best Option Highlights:** Identifies the lowest-cost supplier and the shortest lead-time supplier.
-* **Interactive CLI Mode:** Prompts for dynamic order quantities with input validation.
-* **Savings Calculation:** Computes maximum cost savings between the lowest and highest quotes.
+- **Dynamic & Sample Data Modes:** Choose between built-in sample quotes or enter custom quotes for any number of suppliers directly via the CLI.
+- **Total Cost Calculation:** Computes total landed cost per supplier based on required quantity and delivery charges.
+- **Cost Ranking:** Automatically sorts quotes from cheapest to most expensive.
+- **Best Option Highlights:** Identifies the lowest-cost supplier and the shortest lead-time supplier.
+- **Interactive Navigation & Validation:** Validates all user inputs (`try/except`) and lets you recalculate new quantities (`0`), switch supplier quotes (`m`), or exit (`e`) seamlessly.
+- **Savings Calculation:** Computes maximum cost savings between the lowest and highest quotes.
 
 ## How to Run
 
@@ -17,9 +18,8 @@ A lightweight Python CLI tool built to streamline procurement quote evaluations.
 
 ```bash
 python supplier_quote_comparison.py
-```
 
-## Example Output (Quantity: 20)
+## Select (1) to test with sample quotes or (2) to enter custom supplier quotes, then enter your target order quantity.
 
 ```text
 ====================================================================
