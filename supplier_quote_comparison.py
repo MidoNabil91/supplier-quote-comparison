@@ -80,7 +80,7 @@ def export_to_excel(sorted_quotes, qty):
     
 
     wb.save(filename)
-    
+
     try:
         os.startfile(filename)
     except AttributeError:
@@ -210,18 +210,26 @@ while True:
         print(f"📉 Max Savings  : {savings:.3f} KWD (vs. {most_expensive['supplier']})")
         print("=" * 68 + "\n")
 
+        change_suppliers = False
         while True:
             decision_make = input(
                 "Press (0) for new quantity | (m) to change suppliers | (e) to exit | (x) to export to Excel: "
             ).strip().lower()
-            if decision_make in ("0", "m", "e", "x"):
+
+            if decision_make == "x":
+                export_to_excel(sorted_quotes, qty)
+                continue
+            elif decision_make in ("0", "m", "e"):
                 break
-            print("Please press (0), (m), (e), or (x)!")
+            else:
+                print("Please press (0), (m), (e), or (x)!")
 
         if decision_make == "e":
             print("👋 Thanks for using my app! 🎉")
             raise SystemExit
         elif decision_make == "m":
+            change_suppliers = True
             break
-        elif decision_make == "x":
-            export_to_excel(sorted_quotes, qty)
+
+        if change_suppliers:
+            break
