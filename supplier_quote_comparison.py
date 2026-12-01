@@ -7,7 +7,7 @@ Evaluates and ranks supplier quotations based on total landed cost
 cost-effective and fastest delivery options.
 
 Author: Mohamed Nabel
-Version: 1.2.0
+Version: 1.3.0
 """
 import math
 import os
@@ -80,7 +80,11 @@ def export_to_excel(sorted_quotes, qty):
     
 
     wb.save(filename)
-    os.startfile(filename)
+    
+    try:
+        os.startfile(filename)
+    except AttributeError:
+        print(f"Open the file manually: {filename}")
 
     print(f"\n✅ Excel report saved: {filename}")
 
