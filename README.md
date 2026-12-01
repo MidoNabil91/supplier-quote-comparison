@@ -1,48 +1,198 @@
 # Supplier Quote Comparison
 
-A lightweight Python CLI tool built to streamline procurement quote evaluations. It calculates the total landed cost (`unit_price * quantity + delivery_cost`) for multiple supplier quotes, ranks them from lowest to highest cost, and identifies both the most cost-effective and fastest delivery options.
+A Python-based procurement tool designed to simplify supplier quotation analysis and support purchasing decisions.
+
+The application calculates total landed cost based on:
+
+- Unit Price
+- Required Quantity
+- Delivery Cost
+- Lead Time
+
+It automatically ranks suppliers from lowest to highest total cost, identifies the most economical offer, highlights the fastest delivery option, and calculates potential savings.
+
+---
+
+## Business Problem
+
+Procurement professionals often receive multiple supplier quotations with different prices, delivery costs, and lead times.
+
+Manual comparison can be time-consuming and may lead to calculation errors.
+
+This tool automates the quotation evaluation process and helps buyers identify:
+
+- The lowest-cost supplier
+- The fastest supplier
+- Potential savings opportunities
+- Overall quotation rankings
+
+---
 
 ## Features
 
-- **Dynamic & Sample Data Modes:** Choose between built-in sample quotes or enter custom quotes for any number of suppliers directly via the CLI.
-- **Total Cost Calculation:** Computes total landed cost per supplier based on required quantity and delivery charges.
-- **Cost Ranking:** Automatically sorts quotes from cheapest to most expensive.
-- **Best Option Highlights:** Identifies the lowest-cost supplier and the shortest lead-time supplier.
-- **Interactive Navigation & Validation:** Validates all user inputs (`try/except` & finite checks) and lets you recalculate new quantities (`0`), switch supplier quotes (`m`), or exit (`e`) seamlessly.
-- **Savings Calculation:** Computes maximum cost savings between the lowest and highest quotes.
+✅ Dynamic Supplier Entry
 
-## How to Run
+✅ Sample & Custom Quote Modes
 
-1. Make sure Python 3 is installed on your machine.
-2. Run the script from your terminal:
+✅ Total Landed Cost Calculation
+
+✅ Supplier Ranking
+
+✅ Fastest Lead Time Identification
+
+✅ Cost Savings Analysis
+
+✅ Input Validation & Error Handling
+
+✅ Excel Report Export
+
+✅ Automatic Excel Report Opening
+
+✅ Timestamped Report Generation
+
+---
+
+## Screenshot
+
+### Sample Comparison Output
+
+![Supplier Quote Comparison](screenshots/comparison_output.png)
+
+---
+
+## Excel Export (v1.3.0)
+
+The tool can now generate Excel reports automatically.
+
+Exported reports include:
+
+- Report title
+- Requested quantity
+- Ranked suppliers
+- Auto-sized columns
+- Bold headers
+- Timestamped filenames
+
+Example:
+
+```text
+quote_comparison_20261128_102455.xlsx
+```
+
+---
+
+## How It Works
+
+1. Choose sample data or enter custom supplier quotations.
+2. Enter required quantity.
+3. The system calculates total landed cost.
+4. Suppliers are automatically ranked.
+5. Review the cheapest and fastest options.
+6. Export the comparison to Excel if needed.
+
+---
+
+## Example
+
+Input:
+
+```text
+Supplier A
+Unit Price: 2.500
+Delivery: 5.000
+
+Supplier B
+Unit Price: 2.400
+Delivery: 10.000
+
+Quantity: 500
+```
+
+Output:
+
+```text
+Best Price   : Supplier B
+Fastest Lead : Supplier B
+Max Savings  : 90.000 KWD
+```
+
+---
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/MidoNabil91/Supplier-Quote-Comparison.git
+```
+
+Install the required package:
+
+```bash
+pip install openpyxl
+```
+
+Run the application:
 
 ```bash
 python supplier_quote_comparison.py
+```
 
-Choose mode: (1) Sample Quotes  |  (2) Enter New Quotes: 1
+---
 
-✅ Loaded sample supplier quotes.
+## Technology Stack
 
-Please enter Quantity you need to check: 200
+- Python
+- OpenPyXL
+- CLI Interface
+- Procurement Cost Analysis
 
-====================================================================
-📊 QUOTATION COMPARISON SUMMARY (Requested Qty: 200)
-====================================================================
-Rank  Supplier       Unit Price   Delivery    Days   Total Cost
---------------------------------------------------------------------
-#1    Supplier B     2.400        10.000      1      490.000 KWD
-#2    Supplier A     2.500        5.000       3      505.000 KWD
-#3    Supplier C     2.600        0.000       5      520.000 KWD
---------------------------------------------------------------------
-💰 Best Price   : Supplier B (490.000 KWD)
-⚡ Fastest Lead : Supplier B (1 day(s))
-📉 Max Savings  : 30.000 KWD (vs. Supplier C)
-====================================================================
+---
 
-Press (0) for new quantity | (m) to change suppliers | (e) to exit:
+## Version History
 
+### v1.3.0
 
-## About Me
+- Added Excel Export
+- Auto-sized columns
+- Bold headers
+- Timestamped reports
+- Automatic workbook opening
 
-**Mohamed Nabel** · Procurement Administrator  
-[GitHub](https://github.com/MidoNabil91) · [LinkedIn](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5/)
+### v1.2.0
+
+- Dynamic supplier entry
+- Enhanced input validation
+
+### v1.1.0
+
+- Supplier ranking improvements
+
+### v1.0.0
+
+- Initial Release
+
+---
+
+## Future Improvements
+
+- Weighted Supplier Evaluation
+- Commercial Comparison Matrix
+- Multiple Currency Support
+- PDF Export
+- GUI Version (CustomTkinter)
+- Historical Comparison Archive
+
+---
+
+## 👨‍💻 Author
+
+**Mohamed Nabil**  
+*Procurement Professional | Python Learner*
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5)
+[![GitHub](https://img.shields.io/badge/GitHub-MidoNabil91-181717?style=flat&logo=github)](https://github.com/MidoNabil91)
+
+---
+
+If you work in Procurement, Purchasing, Supply Chain, or Vendor Management and have suggestions for improvements, feel free to contribute.

@@ -10,6 +10,11 @@ Author: Mohamed Nabel
 Version: 1.2.0
 """
 import math
+import os
+
+from datetime import datetime
+from openpyxl import Workbook
+from openpyxl.styles import Font
 
 sample_quotes = [
     {"supplier": "Supplier A", "unit_price": 2.500, "delivery_cost": 5.000, "lead_time_days": 3},
@@ -20,6 +25,64 @@ sample_quotes = [
 
 def calculate_total(quote, qty):
     return (quote['unit_price'] * qty) + quote['delivery_cost']
+
+
+def export_to_excel(sorted_quotes, qty):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Supplier Quotes"
+
+    ws["A1"] = "Supplier Quote Comparison Report"
+    ws["A1"].font = Font(size=14, bold=True)
+    ws["A2"] = f"Requested Quantity: {qty}"
+
+    headers = [
+        "Rank",
+        "Supplier",
+        "Unit Price",
+        "Delivery Cost",
+        "Lead Time (Days)",
+        "Total Cost"
+    ]
+
+    header_font  = Font(bold=True)
+
+    for col, header in enumerate(headers, start=1):
+        cell = ws.cell(row=4, column=col, value=header)
+        cell.font = header_font 
+
+    for rank, quote in enumerate(sorted_quotes, start=1):
+        row = rank + 4
+
+        ws.cell(row=row, column=1, value=rank)
+        ws.cell(row=row, column=2, value=quote["supplier"])
+        ws.cell(row=row, column=3, value=quote["unit_price"])
+        ws.cell(row=row, column=4, value=quote["delivery_cost"])
+        ws.cell(row=row, column=5, value=quote["lead_time_days"])
+        ws.cell(row=row, column=6, value=quote["total_cost"])
+
+    for column in ws.columns:
+        max_length = 0
+        column_letter = column[0].column_letter
+
+        for cell in column:
+            try:
+                if len(str(cell.value)) > max_length:
+                    max_length = len(str(cell.value))
+            except (TypeError, AttributeError):
+                pass
+
+        ws.column_dimensions[column_letter].width = max_length + 3
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    filename = f"quote_comparison_{timestamp}.xlsx"
+    
+
+    wb.save(filename)
+    os.startfile(filename)
+
+    print(f"\n✅ Excel report saved: {filename}")
 
 
 def get_custom_quotes():
@@ -145,14 +208,16 @@ while True:
 
         while True:
             decision_make = input(
-                "Press (0) for new quantity | (m) to change suppliers | (e) to exit: "
+                "Press (0) for new quantity | (m) to change suppliers | (e) to exit | (x) to export to Excel: "
             ).strip().lower()
-            if decision_make in ("0", "m", "e"):
+            if decision_make in ("0", "m", "e", "x"):
                 break
-            print("Please press (0), (m), or (e)!")
+            print("Please press (0), (m), (e), or (x)!")
 
         if decision_make == "e":
             print("👋 Thanks for using my app! 🎉")
             raise SystemExit
         elif decision_make == "m":
             break
+        elif decision_make == "x":
+            export_to_excel(sorted_quotes, qty)
