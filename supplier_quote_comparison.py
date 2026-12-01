@@ -11,8 +11,8 @@ Version: 1.3.0
 """
 import math
 import os
-
 from datetime import datetime
+
 from openpyxl import Workbook
 from openpyxl.styles import Font
 
@@ -67,8 +67,7 @@ def export_to_excel(sorted_quotes, qty):
 
         for cell in column:
             try:
-                if len(str(cell.value)) > max_length:
-                    max_length = len(str(cell.value))
+                max_length = max(max_length, len(str(cell.value)))
             except (TypeError, AttributeError):
                 pass
 
