@@ -7,7 +7,7 @@ Evaluates and ranks supplier quotations based on total landed cost
 cost-effective and fastest delivery options.
 
 Author: Mohamed Nabel
-Version: 1.3.0
+Version: 1.3.1
 """
 import math
 import os
@@ -150,7 +150,7 @@ def get_custom_quotes():
 
 
 print("=" * 68)
-print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.2.0)")
+print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.3.1)")
 print("=" * 68)
 
 while True:
