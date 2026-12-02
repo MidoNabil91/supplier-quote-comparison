@@ -196,7 +196,7 @@ python supplier_quote_comparison.py
 
 ## 👨‍💻 Author
 
-**Mohamed Nabil**  
+**Mohamed Nabel**  
 *Procurement Professional | Python Learner*
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5)

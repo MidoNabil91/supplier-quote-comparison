@@ -6,7 +6,7 @@ Evaluates and ranks supplier quotations based on total landed cost
 (unit price * quantity + delivery cost) and highlights the most
 cost-effective and fastest delivery options.
 
-Author: Mohamed Nabel
+Author: Mohamed Nabel (mohamednabel91)
 Version: 1.3.2
 """
 import math
