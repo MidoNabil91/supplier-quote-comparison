@@ -60,18 +60,17 @@ This tool automates the quotation evaluation process and helps buyers identify:
 
 ---
 
-## Excel Export (v1.3.0)
+## Excel Export (v1.3.2)
 
-The tool can now generate Excel reports automatically.
+The tool generates interactive Excel reports automatically.
 
 Exported reports include:
 
-- Report title
-- Requested quantity
-- Ranked suppliers
-- Auto-sized columns
-- Bold headers
-- Timestamped filenames
+- Report title and separate requested quantity cell
+- Dynamic Excel formulas (`Total Cost`, `Lowest Total Cost`, and `Max Savings`)
+- Ranked suppliers with bold headers and auto-sized columns
+- Timestamped filenames and automatic workbook opening
+- Persistent action menu after exporting
 
 Example:
 
@@ -150,6 +149,16 @@ python supplier_quote_comparison.py
 ---
 
 ## Version History
+
+### v1.3.2
+
+- Added dynamic Excel formulas for total cost calculation and summary metrics (`MIN` / `MAX`)
+- Separated requested quantity into a dedicated cell (`B2`) for live recalculation
+
+### v1.3.1
+
+- Kept the post-comparison action menu active after exporting to Excel
+- Added safe cross-platform handling for opening exported workbooks
 
 ### v1.3.0
 

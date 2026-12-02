@@ -7,7 +7,7 @@ Evaluates and ranks supplier quotations based on total landed cost
 cost-effective and fastest delivery options.
 
 Author: Mohamed Nabel
-Version: 1.3.1
+Version: 1.3.2
 """
 import math
 import os
@@ -34,7 +34,10 @@ def export_to_excel(sorted_quotes, qty):
 
     ws["A1"] = "Supplier Quote Comparison Report"
     ws["A1"].font = Font(size=14, bold=True)
-    ws["A2"] = f"Requested Quantity: {qty}"
+
+    ws["A2"] = "Requested Quantity"
+    ws["A2"].font = Font(bold=True)
+    ws["B2"] = qty
 
     headers = [
         "Rank",
@@ -45,21 +48,37 @@ def export_to_excel(sorted_quotes, qty):
         "Total Cost"
     ]
 
-    header_font  = Font(bold=True)
+    header_font = Font(bold=True)
 
     for col, header in enumerate(headers, start=1):
         cell = ws.cell(row=4, column=col, value=header)
-        cell.font = header_font 
+        cell.font = header_font
 
+    start_row = 5
     for rank, quote in enumerate(sorted_quotes, start=1):
-        row = rank + 4
+        row = start_row + rank - 1
 
         ws.cell(row=row, column=1, value=rank)
         ws.cell(row=row, column=2, value=quote["supplier"])
         ws.cell(row=row, column=3, value=quote["unit_price"])
         ws.cell(row=row, column=4, value=quote["delivery_cost"])
         ws.cell(row=row, column=5, value=quote["lead_time_days"])
-        ws.cell(row=row, column=6, value=quote["total_cost"])
+
+        ws.cell(row=row, column=6, value=f"=(C{row}*$B$2)+D{row}")
+
+    end_row = start_row + len(sorted_quotes) - 1
+
+    lowest_row = end_row + 2
+    ws.cell(row=lowest_row, column=2, value="Lowest Total Cost").font = Font(bold=True)
+    ws.cell(row=lowest_row, column=6, value=f"=MIN(F{start_row}:F{end_row})").font = Font(bold=True)
+
+    savings_row = lowest_row + 1
+    ws.cell(row=savings_row, column=2, value="Max Savings vs. Highest").font = Font(bold=True)
+    ws.cell(
+        row=savings_row,
+        column=6,
+        value=f"=MAX(F{start_row}:F{end_row})-MIN(F{start_row}:F{end_row})"
+    ).font = Font(bold=True)
 
     for column in ws.columns:
         max_length = 0
@@ -67,16 +86,15 @@ def export_to_excel(sorted_quotes, qty):
 
         for cell in column:
             try:
-                max_length = max(max_length, len(str(cell.value)))
+                if cell.value is not None:
+                    max_length = max(max_length, len(str(cell.value)))
             except (TypeError, AttributeError):
                 pass
 
-        ws.column_dimensions[column_letter].width = max_length + 3
+        ws.column_dimensions[column_letter].width = min(max_length + 3, 30)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
     filename = f"quote_comparison_{timestamp}.xlsx"
-    
 
     wb.save(filename)
 
@@ -150,7 +168,7 @@ def get_custom_quotes():
 
 
 print("=" * 68)
-print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.3.1)")
+print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.3.2)")
 print("=" * 68)
 
 while True:
