@@ -122,7 +122,7 @@ Max Savings  : 90.000 KWD
 Clone the repository:
 
 ```bash
-git clone https://github.com/MidoNabil91/Supplier-Quote-Comparison.git
+git clone https://github.com/mohamednabel91/supplier-quote-comparison.git
 ```
 
 Install the required package:
@@ -192,16 +192,14 @@ python supplier_quote_comparison.py
 - GUI Version (CustomTkinter)
 - Historical Comparison Archive
 
+If you work in Procurement, Purchasing, Supply Chain, or Vendor Management and have suggestions for improvements, feel free to contribute.
+
 ---
 
 ## 👨‍💻 Author
 
 **Mohamed Nabel**  
-*Procurement Professional | Python Learner*
+*Procurement & Operations Professional | Python Automation*
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5)
-[![GitHub](https://img.shields.io/badge/GitHub-MidoNabil91-181717?style=flat&logo=github)](https://github.com/MidoNabil91)
-
----
-
-If you work in Procurement, Purchasing, Supply Chain, or Vendor Management and have suggestions for improvements, feel free to contribute.
+[![GitHub](https://img.shields.io/badge/GitHub-mohamednabel91-181717?style=flat&logo=github)](https://github.com/mohamednabel91)
