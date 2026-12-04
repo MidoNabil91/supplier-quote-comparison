@@ -34,6 +34,8 @@ This tool automates the quotation evaluation process and helps buyers identify:
 
 ✅ Sample & Custom Quote Modes
 
+✅ Excel Template Import
+
 ✅ Total Landed Cost Calculation
 
 ✅ Supplier Ranking
@@ -60,6 +62,39 @@ This tool automates the quotation evaluation process and helps buyers identify:
 
 ---
 
+## Excel Import (v1.4.0)
+
+Quotes usually arrive by email or get collected in a spreadsheet, so typing them one by one in the terminal is slow. Mode 3 lets you fill them in Excel instead:
+
+1. Choose `(3) Import from Excel`.
+2. The tool creates a blank template (`quote_template_<date>.xlsx`) and opens it.
+3. Fill in one supplier per row, save the file, and press Enter.
+4. The tool reads the file back and runs the same comparison.
+
+**Filled template:**
+
+![Filled quote template in Excel](screenshots/excel_import_template.png)
+
+**Comparison after import:**
+
+![Comparison result after importing quotes from Excel](screenshots/excel_import_comparison.png)
+
+The template has number checks built in (price above 0, delivery 0 or more, whole days) and an Instructions sheet. When the file is read back, every row is checked again:
+
+- Rows with a missing name or invalid numbers are listed by row number, so you can fix them and press Enter again
+- Empty rows are skipped, and an empty delivery cost counts as free delivery
+- Repeated supplier names are flagged
+- At least 2 suppliers are required
+
+```text
+❌ Please fix these rows, save, and press Enter again:
+   - Row 3: unit price must be a number more than 0
+```
+
+Type `b` at the prompt to go back to the main menu.
+
+---
+
 ## Excel Export (v1.3.2)
 
 The tool generates interactive Excel reports automatically.
@@ -82,7 +117,7 @@ quote_comparison_20261128_102455.xlsx
 
 ## How It Works
 
-1. Choose sample data or enter custom supplier quotations.
+1. Choose sample data, enter quotations manually, or import them from Excel.
 2. Enter required quantity.
 3. The system calculates total landed cost.
 4. Suppliers are automatically ranked.
@@ -128,13 +163,20 @@ git clone https://github.com/mohamednabel91/supplier-quote-comparison.git
 Install the required package:
 
 ```bash
-pip install openpyxl
+pip install -r requirements.txt
 ```
 
 Run the application:
 
 ```bash
 python supplier_quote_comparison.py
+```
+
+Run the tests:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
 ```
 
 ---
@@ -149,6 +191,13 @@ python supplier_quote_comparison.py
 ---
 
 ## Version History
+
+### v1.4.0
+
+- Added Excel import mode: the tool exports a blank template, you fill it in, and it reads it back
+- Built-in number checks in the template and row-by-row validation on import
+- Long supplier names no longer break the terminal table
+- Added automated tests for the template and import logic
 
 ### v1.3.2
 

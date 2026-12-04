@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated reports (may contain real supplier prices)
+quote_comparison_*.xlsx
+quote_template_*.xlsx
+
+# Editor / OS
+.vscode/
+Thumbs.db
+Desktop.ini

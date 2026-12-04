@@ -6,30 +6,59 @@ Evaluates and ranks supplier quotations based on total landed cost
 (unit price * quantity + delivery cost) and highlights the most
 cost-effective and fastest delivery options.
 
-Author: Mohamed Nabel (mohamednabel91)
-Version: 1.3.2
+Author: Mohamed Nabel
+Version: 1.4.0
 """
+
 import math
 import os
+import zipfile
 from datetime import datetime
 
-from openpyxl import Workbook
-from openpyxl.styles import Font
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Font, PatternFill
+from openpyxl.utils import get_column_letter
+from openpyxl.utils.exceptions import InvalidFileException
+from openpyxl.worksheet.datavalidation import DataValidation
+
+TEMPLATE_HEADERS = [
+    "Supplier",
+    "Unit Price (KWD)",
+    "Delivery Cost (KWD)",
+    "Lead Time (Days)",
+]
+TEMPLATE_ROWS = 200  # rows that get number validation in the template
 
 sample_quotes = [
-    {"supplier": "Supplier A", "unit_price": 2.500, "delivery_cost": 5.000, "lead_time_days": 3},
-    {"supplier": "Supplier B", "unit_price": 2.400, "delivery_cost": 10.000, "lead_time_days": 1},
-    {"supplier": "Supplier C", "unit_price": 2.600, "delivery_cost": 0.000, "lead_time_days": 5},
+    {
+        "supplier": "Supplier A",
+        "unit_price": 2.500,
+        "delivery_cost": 5.000,
+        "lead_time_days": 3,
+    },
+    {
+        "supplier": "Supplier B",
+        "unit_price": 2.400,
+        "delivery_cost": 10.000,
+        "lead_time_days": 1,
+    },
+    {
+        "supplier": "Supplier C",
+        "unit_price": 2.600,
+        "delivery_cost": 0.000,
+        "lead_time_days": 5,
+    },
 ]
 
 
 def calculate_total(quote, qty):
-    return (quote['unit_price'] * qty) + quote['delivery_cost']
+    return (quote["unit_price"] * qty) + quote["delivery_cost"]
 
 
 def export_to_excel(sorted_quotes, qty):
     wb = Workbook()
     ws = wb.active
+    assert ws is not None
     ws.title = "Supplier Quotes"
 
     ws["A1"] = "Supplier Quote Comparison Report"
@@ -45,7 +74,7 @@ def export_to_excel(sorted_quotes, qty):
         "Unit Price",
         "Delivery Cost",
         "Lead Time (Days)",
-        "Total Cost"
+        "Total Cost",
     ]
 
     header_font = Font(bold=True)
@@ -59,7 +88,8 @@ def export_to_excel(sorted_quotes, qty):
         row = start_row + rank - 1
 
         ws.cell(row=row, column=1, value=rank)
-        ws.cell(row=row, column=2, value=quote["supplier"])
+        supplier_cell = ws.cell(row=row, column=2, value=quote["supplier"])
+        supplier_cell.data_type = "s"  # keep names starting with "=" as text
         ws.cell(row=row, column=3, value=quote["unit_price"])
         ws.cell(row=row, column=4, value=quote["delivery_cost"])
         ws.cell(row=row, column=5, value=quote["lead_time_days"])
@@ -70,19 +100,26 @@ def export_to_excel(sorted_quotes, qty):
 
     lowest_row = end_row + 2
     ws.cell(row=lowest_row, column=2, value="Lowest Total Cost").font = Font(bold=True)
-    ws.cell(row=lowest_row, column=6, value=f"=MIN(F{start_row}:F{end_row})").font = Font(bold=True)
+    ws.cell(
+        row=lowest_row, column=6, value=f"=MIN(F{start_row}:F{end_row})"
+    ).font = Font(bold=True)
 
     savings_row = lowest_row + 1
-    ws.cell(row=savings_row, column=2, value="Max Savings vs. Highest").font = Font(bold=True)
+    ws.cell(row=savings_row, column=2, value="Max Savings vs. Highest").font = Font(
+        bold=True
+    )
     ws.cell(
         row=savings_row,
         column=6,
-        value=f"=MAX(F{start_row}:F{end_row})-MIN(F{start_row}:F{end_row})"
+        value=f"=MAX(F{start_row}:F{end_row})-MIN(F{start_row}:F{end_row})",
     ).font = Font(bold=True)
 
     for column in ws.columns:
         max_length = 0
-        column_letter = column[0].column_letter
+        column_index = column[0].column
+        if column_index is None:
+            continue
+        column_letter = get_column_letter(column_index)
 
         for cell in column:
             try:
@@ -97,20 +134,236 @@ def export_to_excel(sorted_quotes, qty):
     filename = f"quote_comparison_{timestamp}.xlsx"
 
     wb.save(filename)
-
-    try:
-        os.startfile(filename)
-    except AttributeError:
-        print(f"Open the file manually: {filename}")
+    open_workbook(filename)
 
     print(f"\n✅ Excel report saved: {filename}")
+
+
+def open_workbook(filename):
+    """Open a file in its default app (Excel on Windows)."""
+    open_file = getattr(os, "startfile", None)
+    try:
+        if open_file is None:
+            raise OSError("Opening files is not supported on this system")
+        open_file(filename)
+    except OSError:
+        print(f"Open the file manually: {filename}")
+
+
+def create_template(folder="."):
+    """Create an empty quote template and return its file name."""
+    wb = Workbook()
+    ws = wb.active
+    assert ws is not None
+    ws.title = "Quotes"
+
+    ws.append(TEMPLATE_HEADERS)
+    header_fill = PatternFill("solid", fgColor="DDEBF7")
+    for cell in ws[1]:
+        cell.font = Font(bold=True)
+        cell.fill = header_fill
+    for letter, width in zip("ABCD", (28, 18, 21, 18), strict=True):
+        ws.column_dimensions[letter].width = width
+    ws.freeze_panes = "A2"
+
+    # Catch typing mistakes inside Excel before the file comes back
+    last = TEMPLATE_ROWS + 1
+    rules = [
+        (
+            "decimal",
+            "greaterThan",
+            "0",
+            f"B2:B{last}",
+            "Unit price must be more than 0.",
+        ),
+        (
+            "decimal",
+            "greaterThanOrEqual",
+            "0",
+            f"C2:C{last}",
+            "Delivery cost must be 0 or more.",
+        ),
+        (
+            "whole",
+            "greaterThanOrEqual",
+            "1",
+            f"D2:D{last}",
+            "Lead time must be a whole number of days (1 or more).",
+        ),
+    ]
+    for kind, operator, limit, cells, message in rules:
+        rule = DataValidation(
+            type=kind,
+            operator=operator,
+            formula1=limit,
+            showErrorMessage=True,
+            errorTitle="Invalid value",
+            error=message,
+        )
+        rule.add(cells)
+        ws.add_data_validation(rule)
+
+    notes = wb.create_sheet("Instructions")
+    notes.column_dimensions["A"].width = 90
+    for line in [
+        "How to fill in this template",
+        "",
+        "1. Enter one supplier per row in the Quotes sheet, starting from row 2.",
+        "2. Prices are in KWD. Leave Delivery Cost empty or 0 if delivery is free.",
+        "3. Lead Time is the number of days until delivery (1 or more).",
+        "4. At least 2 suppliers are needed for a comparison.",
+        "5. Do not change the headers in row 1.",
+        "6. Save the file, then go back to the program and press Enter.",
+    ]:
+        notes.append([line])
+    notes["A1"].font = Font(bold=True, size=12)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    name = f"quote_template_{timestamp}.xlsx"
+    filename = name if str(folder) in (".", "") else os.path.join(folder, name)
+    wb.save(filename)
+    return filename
+
+
+def _to_number(value):
+    """Return value as a float, or None if it isn't a usable number."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        value = value.strip().replace(",", "")
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def read_quotes_from_excel(filename):
+    """Read a filled template.
+
+    Returns (quotes, errors, warnings). If errors is not empty, quotes
+    should not be used.
+    """
+    wb = load_workbook(filename, data_only=True)
+    ws = wb["Quotes"] if "Quotes" in wb.sheetnames else wb.active
+    assert ws is not None
+
+    headers = [
+        str(cell.value).strip() if cell.value is not None else ""
+        for cell in ws[1][: len(TEMPLATE_HEADERS)]
+    ]
+    if [h.lower() for h in headers] != [h.lower() for h in TEMPLATE_HEADERS]:
+        return (
+            [],
+            ["This file doesn't match the template (check the headers in row 1)."],
+            [],
+        )
+
+    quotes, errors, warnings = [], [], []
+    seen = {}
+    for row_number, row in enumerate(
+        ws.iter_rows(min_row=2, max_col=4, values_only=True), start=2
+    ):
+        name, price, delivery, lead = (list(row) + [None] * 4)[:4]
+        if all(
+            v is None or str(v).strip() == "" for v in (name, price, delivery, lead)
+        ):
+            continue  # empty row
+
+        name = str(name).strip() if name is not None else ""
+        unit_price = _to_number(price)
+        delivery_cost = (
+            0.0
+            if delivery is None or str(delivery).strip() == ""
+            else _to_number(delivery)
+        )
+        lead_days = _to_number(lead)
+
+        row_errors = []
+        if not name:
+            row_errors.append("supplier name is empty")
+        if unit_price is None or unit_price <= 0:
+            row_errors.append("unit price must be a number more than 0")
+        if delivery_cost is None or delivery_cost < 0:
+            row_errors.append("delivery cost must be 0 or more")
+        if lead_days is None or lead_days < 1 or lead_days != int(lead_days):
+            row_errors.append("lead time must be a whole number of days (1 or more)")
+
+        if row_errors:
+            errors.append(f"Row {row_number}: " + ", ".join(row_errors))
+            continue
+
+        key = name.lower()
+        if key in seen:
+            warnings.append(f"Row {row_number}: '{name}' is also in row {seen[key]}")
+        else:
+            seen[key] = row_number
+
+        quotes.append(
+            {
+                "supplier": name,
+                "unit_price": unit_price,
+                "delivery_cost": delivery_cost,
+                "lead_time_days": int(lead_days),
+            }
+        )
+
+    if not errors and len(quotes) < 2:
+        errors.append(f"Found {len(quotes)} supplier(s). At least 2 are needed.")
+    return quotes, errors, warnings
+
+
+def get_excel_quotes():
+    """Export a template, wait for the user to fill it, then read it back.
+
+    Returns the quotes, or None if the user goes back to the menu.
+    """
+    filename = create_template()
+    print(f"\n📄 Template created: {filename}")
+    open_workbook(filename)
+
+    while True:
+        answer = (
+            input(
+                "✏️  Fill in your suppliers, save the file, then press Enter (b = back): "
+            )
+            .strip()
+            .lower()
+        )
+        if answer == "b":
+            return None
+
+        try:
+            quotes, errors, warnings = read_quotes_from_excel(filename)
+        except FileNotFoundError:
+            print(f"❌ {filename} was not found. Was it moved or renamed?")
+            continue
+        except PermissionError:
+            print("❌ The file is locked. Save it in Excel and try again.")
+            continue
+        except (InvalidFileException, zipfile.BadZipFile, KeyError):
+            print("❌ The file can't be read as an Excel workbook (.xlsx).")
+            continue
+
+        if errors:
+            print("\n❌ Please fix these rows, save, and press Enter again:")
+            for error in errors:
+                print(f"   - {error}")
+            continue
+
+        for warning in warnings:
+            print(f"⚠️  Duplicate supplier: {warning}")
+        print(f"\n✅ Loaded {len(quotes)} supplier(s) from {filename}")
+        return quotes
 
 
 def get_custom_quotes():
     custom_quotes = []
     while True:
         try:
-            supplier_count = int(input("How many suppliers do you want to compare? (min 2): "))
+            supplier_count = int(
+                input("How many suppliers do you want to compare? (min 2): ")
+            )
             if supplier_count < 2:
                 print("Please enter at least 2 suppliers to compare!")
                 continue
@@ -157,96 +410,122 @@ def get_custom_quotes():
             except ValueError:
                 print("Please enter a valid number of days!")
 
-        custom_quotes.append({
-            "supplier": name,
-            "unit_price": unit_price,
-            "delivery_cost": delivery_cost,
-            "lead_time_days": lead_time
-        })
+        custom_quotes.append(
+            {
+                "supplier": name,
+                "unit_price": unit_price,
+                "delivery_cost": delivery_cost,
+                "lead_time_days": lead_time,
+            }
+        )
 
     return custom_quotes
 
 
-print("=" * 68)
-print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.3.2)")
-print("=" * 68)
-
-while True:
-    while True:
-        mode = input("\nChoose mode: (1) Sample Quotes  |  (2) Enter New Quotes: ").strip()
-        if mode == "1":
-            quotes = [q.copy() for q in sample_quotes]
-            print("\n✅ Loaded sample supplier quotes.")
-            break
-        elif mode == "2":
-            quotes = get_custom_quotes()
-            print("\n✅ Custom supplier quotes loaded!")
-            break
-        else:
-            print("Please enter 1 or 2!")
+def main():
+    print("=" * 68)
+    print("🛒 SUPPLIER QUOTE COMPARISON TOOL (v1.4.0)")
+    print("=" * 68)
 
     while True:
-        try:
-            qty = int(input("\nPlease enter Quantity you need to check: "))
-            if qty <= 0:
-                print("Quantity must be greater than 0!")
-                continue
-        except ValueError:
-            print("Please enter the right quantity!")
-            continue
-
-        for quote in quotes:
-            quote["total_cost"] = calculate_total(quote, qty)
-
-        sorted_quotes = sorted(quotes, key=lambda q: q['total_cost'])
-
-        print("\n" + "=" * 68)
-        print(f"📊 QUOTATION COMPARISON SUMMARY (Requested Qty: {qty})")
-        print("=" * 68)
-        print(f"{'Rank':<6}{'Supplier':<15}{'Unit Price':<13}{'Delivery':<12}{'Days':<7}{'Total Cost'}")
-        print("-" * 68)
-
-        for index, q in enumerate(sorted_quotes, start=1):
-            print(
-                f"#{index:<5}"
-                f"{q['supplier']:<15}"
-                f"{q['unit_price']:<13.3f}"
-                f"{q['delivery_cost']:<12.3f}"
-                f"{q['lead_time_days']:<7}"
-                f"{q['total_cost']:.3f} KWD"
-            )
-
-        fastest = min(quotes, key=lambda q: q['lead_time_days'])
-        cheapest = sorted_quotes[0]
-        most_expensive = sorted_quotes[-1]
-        savings = most_expensive['total_cost'] - cheapest['total_cost']
-
-        print("-" * 68)
-        print(f"💰 Best Price   : {cheapest['supplier']} ({cheapest['total_cost']:.3f} KWD)")
-        print(f"⚡ Fastest Lead : {fastest['supplier']} ({fastest['lead_time_days']} day(s))")
-        print(f"📉 Max Savings  : {savings:.3f} KWD (vs. {most_expensive['supplier']})")
-        print("=" * 68 + "\n")
-
-        change_suppliers = False
         while True:
-            decision_make = input(
-                "Press (0) for new quantity | (m) to change suppliers | (e) to exit | (x) to export to Excel: "
-            ).strip().lower()
-
-            if decision_make == "x":
-                export_to_excel(sorted_quotes, qty)
-                continue
-            elif decision_make in ("0", "m", "e"):
+            mode = input(
+                "\nChoose mode: (1) Sample Quotes  |  (2) Enter New Quotes  |  "
+                "(3) Import from Excel: "
+            ).strip()
+            if mode == "1":
+                quotes = [q.copy() for q in sample_quotes]
+                print("\n✅ Loaded sample supplier quotes.")
                 break
+            elif mode == "2":
+                quotes = get_custom_quotes()
+                print("\n✅ Custom supplier quotes loaded!")
+                break
+            elif mode == "3":
+                quotes = get_excel_quotes()
+                if quotes is not None:
+                    break
             else:
-                print("Please press (0), (m), (e), or (x)!")
+                print("Please enter 1, 2 or 3!")
 
-        if decision_make == "e":
-            print("👋 Thanks for using my app! 🎉")
-            raise SystemExit
-        elif decision_make == "m":
-            change_suppliers = True
-            break
+        while True:
+            try:
+                qty = int(input("\nPlease enter Quantity you need to check: "))
+                if qty <= 0:
+                    print("Quantity must be greater than 0!")
+                    continue
+            except ValueError:
+                print("Please enter the right quantity!")
+                continue
 
-        if change_suppliers:
-            break
+            for quote in quotes:
+                quote["total_cost"] = calculate_total(quote, qty)
+
+            sorted_quotes = sorted(quotes, key=lambda q: q["total_cost"])
+
+            print("\n" + "=" * 68)
+            print(f"📊 QUOTATION COMPARISON SUMMARY (Requested Qty: {qty})")
+            print("=" * 68)
+            print(
+                f"{'Rank':<6}{'Supplier':<15}{'Unit Price':<13}{'Delivery':<12}{'Days':<7}{'Total Cost'}"
+            )
+            print("-" * 68)
+
+            for index, q in enumerate(sorted_quotes, start=1):
+                print(
+                    f"#{index:<5}"
+                    f"{q['supplier'][:14]:<15}"
+                    f"{q['unit_price']:<13.3f}"
+                    f"{q['delivery_cost']:<12.3f}"
+                    f"{q['lead_time_days']:<7}"
+                    f"{q['total_cost']:.3f} KWD"
+                )
+
+            fastest = min(quotes, key=lambda q: q["lead_time_days"])
+            cheapest = sorted_quotes[0]
+            most_expensive = sorted_quotes[-1]
+            savings = most_expensive["total_cost"] - cheapest["total_cost"]
+
+            print("-" * 68)
+            print(
+                f"💰 Best Price   : {cheapest['supplier']} ({cheapest['total_cost']:.3f} KWD)"
+            )
+            print(
+                f"⚡ Fastest Lead : {fastest['supplier']} ({fastest['lead_time_days']} day(s))"
+            )
+            print(
+                f"📉 Max Savings  : {savings:.3f} KWD (vs. {most_expensive['supplier']})"
+            )
+            print("=" * 68 + "\n")
+
+            change_suppliers = False
+            while True:
+                decision_make = (
+                    input(
+                        "Press (0) for new quantity | (m) to change suppliers | (e) to exit | (x) to export to Excel: "
+                    )
+                    .strip()
+                    .lower()
+                )
+
+                if decision_make == "x":
+                    export_to_excel(sorted_quotes, qty)
+                    continue
+                elif decision_make in ("0", "m", "e"):
+                    break
+                else:
+                    print("Please press (0), (m), (e), or (x)!")
+
+            if decision_make == "e":
+                print("👋 Thanks for using my app! 🎉")
+                raise SystemExit
+            elif decision_make == "m":
+                change_suppliers = True
+                break
+
+            if change_suppliers:
+                break
+
+
+if __name__ == "__main__":
+    main()
