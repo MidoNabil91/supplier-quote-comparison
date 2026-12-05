@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# =============================================================================
+# Project     : Supplier Quote Comparison
+# File        : supplier_quote_comparison.py
+# Description : CLI tool that ranks supplier quotes by total landed cost and delivery time.
+# Author      : Mohamed Nabel
+# GitHub      : https://github.com/mohamednabel91
+# Copyright   : (c) 2026 Mohamed Nabel
+# =============================================================================
+
 """
 Supplier Quote Comparison CLI Tool
 

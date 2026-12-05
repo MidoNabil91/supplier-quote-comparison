@@ -1,3 +1,14 @@
+# =============================================================================
+# Project     : Supplier Quote Comparison
+# File        : test_excel_import.py
+# Description : Tests Excel template creation, quote import, and validation.
+# Author      : Mohamed Nabel
+# GitHub      : https://github.com/mohamednabel91
+# Copyright   : (c) 2026 Mohamed Nabel
+# =============================================================================
+
+"""Tests Excel template creation, quote import, and validation."""
+
 from openpyxl import load_workbook
 
 from supplier_quote_comparison import (
